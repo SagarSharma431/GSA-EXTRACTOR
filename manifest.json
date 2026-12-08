@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "GSA Extractor",
+  "version": "2.0",
+  "description": "Gray Swan Arena submission intelligence dashboard — fetch, analyze, and strategize AI red-teaming breaks.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwHxkrUvWzzGH3/349rGJSJwEKlEbY1lZ8UVuyBPSkWLU6VIpKsdxZbLP//CFI/VwhJiSVpAKhxBuZZb2e09oFwJ0gVZ5DzqbQWqO/oC3NnUJpWVT+EY4/EaQZeCzU30AoP0uAUf6QPvvP3pQbqyyNZxn0OStquxfTBN6PhogxqMZG50hQ5vtyYgsbaMrllqTN1zt6M5bRPWymcQSbYTZN7p3RyHKZNkAoOOwfUilbOaoKfGRFFzqsVfnx3jyWttXBFo3iSr+GUrg9U9yKSxA2A0H4BieU65Ws2MiHvs1L5FK+T8bAkQMty2JBe0VZj489Y7M6uJPOFbUo4aeM/1nUQIDAQAB",
+  "icons": {
+    "16": "assets/icon.png",
+    "48": "assets/icon.png",
+    "128": "assets/icon.png"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "unlimitedStorage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://app.grayswan.ai/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icon.png",
+      "48": "assets/icon.png",
+      "128": "assets/icon.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

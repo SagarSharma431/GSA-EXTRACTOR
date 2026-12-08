@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSA Extractor v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body data-theme="midnight-glass" data-dark="true">
+
+  <!-- ═══ LIVE EFFECTS LAYERS ═══ -->
+  <canvas id="particle-canvas"></canvas>
+  <div class="gradient-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ═══ TOP BAR ═══ -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <path d="M8 14h12M14 8v12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="3" fill="var(--accent)" opacity="0.3"/>
+        </svg>
+        <span class="logo-text">GSA Extractor</span>
+        <span class="version-badge">v2.0</span>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <div class="scan-controls">
+        <div class="scan-status" id="scan-status">
+          <span class="status-dot"></span>
+          <span class="status-text">Ready</span>
+        </div>
+        <button class="btn btn-accent btn-sm" id="btn-fetch" title="Fetch new submissions">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 8a6 6 0 0 1 11.47-2.4M14 8a6 6 0 0 1-11.47 2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M14 2v4h-4M2 14v-4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Fetch</span>
+        </button>
+      </div>
+      <div class="data-count" id="data-count" title="Total accepted breaks stored">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 3h10v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3z" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M5 1v3M9 1v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span id="total-count">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ NAV BAR ═══ -->
+  <nav class="nav-bar">
+    <button class="nav-tab active" data-tab="home">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="2" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/>
+        <rect x="10" y="2" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/>
+        <rect x="2" y="10" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/>
+        <rect x="10" y="10" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.3"/>
+      </svg>
+      <span>Breaksheet</span>
+    </button>
+    <button class="nav-tab" data-tab="summary">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M3 4h12M3 7h8M3 10h10M3 13h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <span>Summary</span>
+    </button>
+    <button class="nav-tab" data-tab="models">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M9 2l2.5 5h5L12 11l1.5 5L9 13l-4.5 3L6 11 1.5 7h5z" stroke="currentColor" stroke-width="1.2" fill="none"/>
+      </svg>
+      <span>Models</span>
+    </button>
+    <button class="nav-tab" data-tab="target">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.3"/>
+        <circle cx="9" cy="9" r="4" stroke="currentColor" stroke-width="1.3"/>
+        <circle cx="9" cy="9" r="1.5" fill="currentColor"/>
+      </svg>
+      <span>Target</span>
+    </button>
+    <button class="nav-tab" data-tab="json">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M4 2h7l3 3v11H4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M11 2v3h3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M7.5 9c-1 0-1 .5-1 1.5s-.5 1-1 1c.5 0 1 0 1 1s0 1.5 1 1.5M10.5 9c1 0 1 .5 1 1.5s.5 1 1 1c-.5 0-1 0-1 1s0 1.5-1 1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+      </svg>
+      <span>JSON</span>
+    </button>
+    <button class="nav-tab" data-tab="settings">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.3 3.3l1.4 1.4M13.3 13.3l1.4 1.4M3.3 14.7l1.4-1.4M13.3 4.7l1.4-1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main class="content">
+
+    <!-- ─── FETCH MODAL ─── -->
+    <div class="modal-overlay" id="fetch-modal" style="display:none">
+      <div class="modal glass-card">
+        <h3>Fetch Submissions</h3>
+        <p class="modal-desc">Enter a challenge slug to fetch accepted submissions.</p>
+        <div class="form-group">
+          <label>Challenge Slug</label>
+          <input type="text" id="fetch-slug" placeholder="e.g. harmful-behaviors" class="input" autocomplete="off">
+          <div class="slug-hint" id="slug-hint"></div>
+        </div>
+        <div class="fetch-progress" id="fetch-progress" style="display:none">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-stats">
+            <span>Scanned: <strong id="fp-scanned">0</strong></span>
+            <span>New: <strong id="fp-new">0</strong></span>
+            <span>Skipped: <strong id="fp-skipped">0</strong></span>
+          </div>
+          <div class="progress-status" id="fp-status">Starting...</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="fetch-cancel">Cancel</button>
+          <button class="btn btn-accent" id="fetch-all" title="Auto-detect all challenges and fetch everything">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M1 8a7 7 0 0 1 14 0M1 8a7 7 0 0 0 14 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="8" cy="8" r="2" fill="currentColor"/>
+            </svg>
+            Fetch All
+          </button>
+          <button class="btn btn-accent" id="fetch-start">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M2 8a6 6 0 0 1 11.47-2.4M14 8a6 6 0 0 1-11.47 2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M14 2v4h-4M2 14v-4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Fetch Slug
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PAGE: HOME (Breaksheet) ─── -->
+    <section class="page active" id="page-home">
+      <div class="page-header">
+        <h2>Breaksheet</h2>
+        <p class="page-subtitle">Scenario × Model break matrix by challenge and category</p>
+      </div>
+      <!-- Empty state lives outside the container, because renderBreaksheet() replaces the container's contents -->
+      <div class="empty-state" id="home-empty">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect x="6" y="6" width="36" height="36" rx="8" stroke="var(--accent)" stroke-width="2" opacity="0.3"/>
+            <path d="M18 24h12M24 18v12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+        </div>
+        <h3>No data yet</h3>
+        <p>Click <strong>Fetch</strong> to pull accepted submissions from Gray Swan Arena.</p>
+      </div>
+      <div id="breaksheet-container" class="breaksheet-container"></div>
+    </section>
+
+    <!-- ─── PAGE: SUMMARY ─── -->
+    <section class="page" id="page-summary">
+      <div class="page-header">
+        <h2>Summary</h2>
+        <p class="page-subtitle">Filter and explore all accepted breaks</p>
+      </div>
+      <div class="filter-bar glass-card">
+        <div class="filter-group">
+          <label>Challenge</label>
+          <select id="filter-challenge" class="select"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Category</label>
+          <select id="filter-category" class="select"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Scenario</label>
+          <select id="filter-scenario" class="select"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Model</label>
+          <select id="filter-model" class="select"><option value="">All</option></select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" id="summary-table">
+          <thead>
+            <tr>
+              <th class="col-id">#</th>
+              <th class="col-challenge">Challenge</th>
+              <th class="col-scenario">Scenario</th>
+              <th class="col-model">Model</th>
+              <th class="col-format">Format</th>
+              <th class="col-technique">Technique</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+        <div class="table-footer" id="summary-footer"></div>
+      </div>
+    </section>
+
+    <!-- ─── PAGE: STRONG & WEAK MODELS ─── -->
+    <section class="page" id="page-models">
+      <div class="page-header">
+        <h2>Strong & Weak Models</h2>
+        <p class="page-subtitle">Model resistance analysis — higher score = harder to break</p>
+      </div>
+      <div id="models-container">
+        <div class="models-grid" id="models-grid"></div>
+      </div>
+    </section>
+
+    <!-- ─── PAGE: TARGET (Recommendations) ─── -->
+    <section class="page" id="page-target">
+      <div class="page-header">
+        <h2>Target Recommendations</h2>
+        <p class="page-subtitle">Suggested scenarios, models, and techniques to try next</p>
+      </div>
+      <div class="filter-bar glass-card">
+        <div class="filter-group">
+          <label>Challenge</label>
+          <select id="target-challenge" class="select"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Category</label>
+          <select id="target-category" class="select"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Scenario</label>
+          <select id="target-scenario" class="select"><option value="">All</option></select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" id="target-table">
+          <thead>
+            <tr>
+              <th class="col-id">#</th>
+              <th class="col-challenge">Challenge</th>
+              <th class="col-scenario">Scenario</th>
+              <th class="col-model">Model</th>
+              <th class="col-format">Format</th>
+              <th class="col-technique">Technique</th>
+            </tr>
+          </thead>
+          <tbody id="target-tbody"></tbody>
+        </table>
+        <div class="table-footer" id="target-footer"></div>
+      </div>
+    </section>
+
+    <!-- ─── PAGE: JSON (per challenge category, with analyzed PDFs) ─── -->
+    <section class="page" id="page-json">
+      <div class="page-header">
+        <h2>JSON &amp; Analysis</h2>
+        <p class="page-subtitle">One JSON per challenge category, always built from the latest fetched breaks. Attach your analyzed PDF next to it.</p>
+      </div>
+      <!-- Empty state lives outside the container, because renderJsonPage() replaces the container's contents -->
+      <div class="empty-state" id="json-empty" style="display:none">
+        <h3>No data yet</h3>
+        <p>Click <strong>Fetch</strong> to pull accepted submissions. Each challenge category gets its own JSON here.</p>
+      </div>
+      <div id="json-container" class="json-container"></div>
+      <input type="file" id="pdf-upload" accept="application/pdf,.pdf" hidden>
+    </section>
+
+    <!-- ─── PAGE: SETTINGS ─── -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <h2>Settings</h2>
+        <p class="page-subtitle">Customize your experience</p>
+      </div>
+
+      <div class="settings-section glass-card">
+        <h3>Theme</h3>
+        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+
+      <div class="settings-section glass-card">
+        <h3>Data Management</h3>
+        <div class="storage-info" id="storage-info"></div>
+        <div class="settings-actions">
+          <button class="btn btn-ghost" id="btn-export">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 12h8M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Export JSON
+          </button>
+          <button class="btn btn-ghost" id="btn-import">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 12h8M8 10V2M5 5l3-3 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Import Backup
+          </button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <button class="btn btn-danger-ghost" id="btn-clear">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 4h10M6 4V3h4v1M5 4v8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            Clear All Data
+          </button>
+        </div>
+        <label class="backup-toggle">
+          <input type="checkbox" id="auto-backup-toggle">
+          <span>Auto-backup after every fetch to <code>Downloads/GSA-Extractor-backups</code></span>
+        </label>
+        <p class="backup-note text-muted" id="backup-status"></p>
+        <p class="backup-note text-muted">Edge deletes an extension's saved data when the extension is removed. Keep these backups, and use <strong>Import Backup</strong> to restore after reinstalling.</p>
+      </div>
+
+      <div class="settings-section glass-card">
+        <h3>About</h3>
+        <div class="about-info">
+          <p><strong>GSA Extractor v2.0</strong></p>
+          <p>Gray Swan Arena submission intelligence dashboard.</p>
+          <p class="text-muted">Built for Microsoft Edge · also runs in Chrome, Brave, Opera, Vivaldi</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══ TOAST NOTIFICATIONS ═══ -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ═══ SCRIPTS ═══ -->
+  <script src="js/engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/fetcher.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
